@@ -1,0 +1,682 @@
+{
+  "stock": {
+    "P1": {
+      "dimension": 127,
+      "lp": "345",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "2": "3",
+        "3": "3",
+        "4": "3",
+        "5": "2"
+      },
+      "integer": 345,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 3,
+          "count": 1,
+          "unit_cost": 5
+        },
+        {
+          "degree": 1,
+          "multiplicity": 4,
+          "count": 1,
+          "unit_cost": 8
+        },
+        {
+          "degree": 1,
+          "multiplicity": 5,
+          "count": 1,
+          "unit_cost": 11
+        },
+        {
+          "degree": 2,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 3
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 10,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "E-2": {
+      "dimension": 128,
+      "lp": "344",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "4": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 344,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 5,
+          "count": 5,
+          "unit_cost": 11
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 5,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 9,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "E0": {
+      "dimension": 128,
+      "lp": "345",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "2": "3",
+        "3": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 345,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 5,
+          "count": 3,
+          "unit_cost": 11
+        },
+        {
+          "degree": 2,
+          "multiplicity": 2,
+          "count": 1,
+          "unit_cost": 9
+        },
+        {
+          "degree": 2,
+          "multiplicity": 3,
+          "count": 2,
+          "unit_cost": 15
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 8,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "G2": {
+      "dimension": 129,
+      "lp": "330",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "3": "3",
+        "4": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 331,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 5,
+          "count": 2,
+          "unit_cost": 11
+        },
+        {
+          "degree": 1,
+          "multiplicity": 6,
+          "count": 1,
+          "unit_cost": 15
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 7,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 4,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 5,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "all_feasible_genus_two_inventories": {
+      "-3,5": {
+        "lp": "339",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "-2,4": {
+        "lp": "344",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "0,-1": {
+        "lp": "330",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "0,0": {
+        "lp": "339",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2"
+        }
+      },
+      "1,0": {
+        "lp": "348",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "1,1": {
+        "lp": "341",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2"
+        }
+      },
+      "2,2": {
+        "lp": "361",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "2,3": {
+        "lp": "336",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "2,4": {
+        "lp": "340",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "3,5": {
+        "lp": "351",
+        "dual_degree_price": "3",
+        "rebates": {
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      }
+    }
+  },
+  "published": {
+    "P1": {
+      "dimension": 127,
+      "lp": "345",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "2": "3",
+        "3": "3",
+        "4": "3",
+        "5": "2"
+      },
+      "integer": 345,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 6,
+          "count": 3,
+          "unit_cost": 14
+        },
+        {
+          "degree": 2,
+          "multiplicity": 2,
+          "count": 1,
+          "unit_cost": 9
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 9,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "E-2": {
+      "dimension": 128,
+      "lp": "344",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "4": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 344,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 3,
+          "count": 1,
+          "unit_cost": 5
+        },
+        {
+          "degree": 1,
+          "multiplicity": 4,
+          "count": 1,
+          "unit_cost": 8
+        },
+        {
+          "degree": 1,
+          "multiplicity": 6,
+          "count": 3,
+          "unit_cost": 14
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 5,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 9,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "E0": {
+      "dimension": 128,
+      "lp": "345",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "2": "3",
+        "3": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 345,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 5,
+          "count": 1,
+          "unit_cost": 11
+        },
+        {
+          "degree": 1,
+          "multiplicity": 6,
+          "count": 2,
+          "unit_cost": 14
+        },
+        {
+          "degree": 2,
+          "multiplicity": 1,
+          "count": 1,
+          "unit_cost": 3
+        },
+        {
+          "degree": 2,
+          "multiplicity": 3,
+          "count": 2,
+          "unit_cost": 15
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 8,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "G2": {
+      "dimension": 129,
+      "lp": "330",
+      "dual_degree_price": "3",
+      "rebates": {
+        "1": "4",
+        "3": "3",
+        "4": "3",
+        "5": "2",
+        "6": "3"
+      },
+      "integer": 330,
+      "dp_portfolio": [
+        {
+          "degree": 1,
+          "multiplicity": 4,
+          "count": 1,
+          "unit_cost": 8
+        },
+        {
+          "degree": 1,
+          "multiplicity": 6,
+          "count": 2,
+          "unit_cost": 14
+        },
+        {
+          "degree": 3,
+          "multiplicity": 1,
+          "count": 2,
+          "unit_cost": 6
+        },
+        {
+          "degree": 4,
+          "multiplicity": 1,
+          "count": 7,
+          "unit_cost": 9
+        },
+        {
+          "degree": 5,
+          "multiplicity": 1,
+          "count": 3,
+          "unit_cost": 13
+        },
+        {
+          "degree": 6,
+          "multiplicity": 1,
+          "count": 4,
+          "unit_cost": 15
+        },
+        {
+          "degree": 8,
+          "multiplicity": 1,
+          "count": 5,
+          "unit_cost": 24
+        }
+      ]
+    },
+    "all_feasible_genus_two_inventories": {
+      "-3,5": {
+        "lp": "339",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "-2,4": {
+        "lp": "344",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "0,-1": {
+        "lp": "330",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "0,0": {
+        "lp": "339",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2"
+        }
+      },
+      "1,0": {
+        "lp": "348",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "1,1": {
+        "lp": "341",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2"
+        }
+      },
+      "2,2": {
+        "lp": "361",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "2,3": {
+        "lp": "336",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "2,4": {
+        "lp": "340",
+        "dual_degree_price": "3",
+        "rebates": {
+          "1": "4",
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      "3,5": {
+        "lp": "351",
+        "dual_degree_price": "3",
+        "rebates": {
+          "2": "3",
+          "3": "3",
+          "4": "3",
+          "5": "2",
+          "6": "3"
+        }
+      }
+    }
+  }
+}

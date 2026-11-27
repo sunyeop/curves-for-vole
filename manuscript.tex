@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm,top=24mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor,hyperref}
+\definecolor{ink}{HTML}{1B5356}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={A Place for Every Tree: Curve Interpolation for VOLE-in-the-Head Signatures}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\rank}{\operatorname{rank}}
+\allowdisplaybreaks
+\title{\bfseries A Place for Every Tree\\[3pt]
+  \large Curve Interpolation for VOLE-in-the-Head Signatures}
+\author{}
+\date{Research manuscript \enspace$\cdot$\enspace 27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a VOLE-in-the-Head signature, each seed tree supplies a small-field product.
+FAEST v3 assigns these products to irreducible polynomials and reconstructs a
+large-field mask product by interpolation. This assignment limits how many
+trees can have the same depth. We assign trees to closed points on an
+algebraic curve. Additional points supply the missing evaluations, and an
+explicit rank certificate measures the ambiguity left by the resulting binary
+gates in a four-mask consistency check. With 19 fixed trees, a genus-two
+table reduces auxiliary products from 345 to 330, the minimum in a specified
+local-circuit model for that curve. A genus-sixteen curve admits sixteen
+depth-five trees and attains the minimum of 960 leaves for 23 trees carrying
+122 challenge bits. In independently tuned comparisons on one CPU, the
+genus-sixteen profiles reduce mean signing plus verification time by 17.61\%
+in a FAEST-based implementation and 7.13\% in an SDitH-based implementation,
+relative to speed-selected polynomial CRT profiles. At fixed tree depths the
+measured gain is much smaller. The results identify when the choice of curve
+changes the cost of the entire signature.
+\end{abstract}
+
+\section{Why the depth of a tree matters}
+Consider a signer that expands a binary seed tree to obtain one of the
+small-field correlations in a vector oblivious linear evaluation (VOLE).
+A tree of depth $d$ has $2^d$ leaves and supplies $d$ challenge bits.
+Moving some bits from deep to shallow trees can save many leaf expansions.
+For example, 23 trees carrying 122 bits could use sixteen depths of five and
+seven of six. This assignment uses only 960 leaves. Yet there are just six
+monic irreducible polynomials of degree five over $\F_2$. The polynomial
+Chinese remainder theorem (CRT) construction that assigns a distinct modulus
+to each tree cannot realize this assignment.
+
+The constraint comes from how the seed trees are used to build a product in
+$K=\F_{2^{128}}$. Let $u$ be a uniform full-field mask and let $\Delta$ be the
+challenge derived from all the trees. The parties need correlated shares of
+$u\Delta$. In FAEST v3, each tree supplies a residue-field product, and
+additional binary products complete an interpolation of $u\Delta$. Each
+additional product costs one transmitted correction bit per mask.
+The signer and verifier also expand trees, hash gate labels and apply linear
+maps. A circuit with fewer binary products can thus have almost the same
+end-to-end running time~\cite{faest}. Changing the depths can affect a
+different and larger part of that cost.
+
+A closed point of degree $d$ on a curve has residue field $\F_{2^d}$,
+exactly the field needed by a depth-$d$ tree. Distinct points may have
+isomorphic residue fields. This gives a direct way to search for tree
+assignments that the polynomial CRT cannot support. The price is that a curve
+of genus $g$ in our construction requires $127+g$ auxiliary evaluation
+coordinates. Whether the additional points are worthwhile depends on their
+degrees, their multiplication circuits, the size of the trees, and the
+security analysis of the resulting table.
+
+\paragraph{Relationship to previous work.}
+Evaluation and interpolation on curves are established methods for field
+multiplication. Randriambololona develops asymmetric interpolation and
+multiplication in local algebras~\cite{rand}. Rambaud studies how the choice of
+curve changes the bilinear cost of binary extension-field multiplication
+at cryptographic sizes~\cite{rambaud}. FAEST v3 already gives the
+polynomial CRT mask construction~\cite{faest}. Here the tree products have
+already been paid for, their degrees determine the cost of expanding the
+forest, and the remaining output columns enter a consistency check. We
+optimize and certify tables under these three requirements. We instantiate
+the same arithmetic in two experimental signature profiles with different
+witness relations.
+
+\section{Interpolation with prescribed tree products}
+Fix a raw challenge length $n=128-h$, where $h$ is the number of
+SHAKE grinding bits. Write $d_1+\cdots+d_T=n$ and
+$V=\prod_{i=1}^T\F_{2^{d_i}}$. A raw tree challenge $z=(z_1,\ldots,z_T)$
+belongs to $V$. In binary bases a table specifies linear maps
+$M_i:K\to\F_{2^{d_i}}$, $J:V\to K$, $W_i:\F_{2^{d_i}}\to K$,
+binary forms $f_j:K\to\F_2$, $g_j:V\to\F_2$, and columns $w_j\in K$.
+The required identity is
+\begin{equation}
+ uJ(z)=\sum_{i=1}^T W_i\!\left(M_i(u)z_i\right)
+              +\sum_{j=1}^a w_j f_j(u)g_j(z) .                  \label{eq:tensor}
+\end{equation}
+The first sum consumes one available tree product per tree. Only the $a$
+products in the second sum need gate corrections. For $m$ masks, the gate
+field occupies exactly $m\lceil a/8\rceil$ bytes in the row-aligned encoding
+used here. The table is public and shared by all users of a profile.
+
+\paragraph{Evaluation maps.}
+Let $X$ be a smooth projective curve over $\F_2$, $Q$ a place of degree
+128 with residue field identified with $K$, and $P_i$ the distinct tree
+places of degrees $d_i$. Let $E=\sum_iP_i$. Let $H$ be an effective
+auxiliary divisor disjoint from $E$ and $Q$. At a place $P$ of
+multiplicity $e$, evaluation records a local expansion modulo $t^e$ in
+$\kappa(P)[t]/(t^e)$. Here $\kappa(P)$ is the residue field and $t$ a
+local parameter. For a pole allowed by a divisor, choose a local
+trivialization of its line bundle and use the product trivialization for
+the sum of two divisors. This also permits evaluation at infinity.
+Write $L(A)$ for the space of sections associated to a divisor $A$.
+
+\begin{theorem}[Interpolation with tree places]\label{thm:table}
+Suppose $\ev_Q:L(A)\to K$ and $\ev_E:L(B)\to V$ are isomorphisms.
+Suppose $\ev_{E+H}$ is injective on $L(A+B)$, and $\ev_Q$ is injective
+on $L(B)$. Then there is a table satisfying \eqref{eq:tensor} with
+injective $J$. Given a bilinear circuit of length $c_P$ for each local
+algebra at $P$ in $H$, the table uses at most $\sum_{P\in\mathrm{supp}(H)}c_P$
+auxiliary binary products.
+\end{theorem}
+\begin{proof}
+Lift $u$ to $s=\ev_Q^{-1}(u)$ in $L(A)$ and $z$ to
+$v=\ev_E^{-1}(z)$ in $L(B)$. Set $J(z)=v(Q)$ and $M_i(u)=s(P_i)$.
+By hypothesis both lifts exist and $J$ is injective.
+The product $sv$ belongs to $L(A+B)$. Its evaluation on $E$ is
+$(M_i(u)z_i)_i$. At each place of $H$, its expansion is the product of the
+local expansions of $s$ and $v$, truncated to the prescribed multiplicity.
+Thus a linear left inverse of $\ev_{E+H}$ on its image, followed by
+evaluation at $Q$, recovers $(sv)(Q)=uJ(z)$. Extend that linear map to
+the ambient coordinate space. Its restrictions to tree coordinates give
+the $W_i$. Composing its restrictions to the auxiliary coordinates with
+the output vectors of the local circuits gives the $w_j$. The circuits'
+input forms composed with the two lifts give $f_j$ and $g_j$.
+\end{proof}
+
+For the one-point spaces used below we take
+$A=(127+g)O$ and $B=(n+g-1)O$ at a rational point $O$.
+Riemann--Roch gives dimensions $128,n,n+127+g$ for $L(A)$,
+$L(B)$ and $L(A+B)$, respectively, since their degrees exceed $2g-2$.
+Thus $\deg H=127+g$ makes the joint evaluation matrix square. Equality
+of dimensions alone does not give its invertibility. We use explicit
+matrices to choose the places. We independently check the serialized
+identity~\eqref{eq:tensor} by evaluating both sides on the $128n$
+pairs of binary basis vectors. Bilinearity extends those checks to every
+input. The rank of the serialized challenge map is checked separately.
+
+\section{A fixed forest with a certificate of optimality}
+Fix $n=118$ and 19 trees, with three of depth five, nine of depth six and
+seven of depth seven. On the genus-two curve
+\[
+             y^2+(x^2+x)y=x^5+1
+\]
+we use $L(129O)$ and $L(119O)$. Their product lies in the 247-dimensional
+space $L(248O)$. After assigning the tree places, 129 coordinates remain.
+Let $x_{d,e}$ count the auxiliary places of degree $d$ used with multiplicity
+$e$, let $s_d$ be the available stock of such places, and let $c_{d,e}$
+be the binary multiplication cost in the accompanying circuit catalogue.
+The catalogue contains constructible costs for field multiplication and
+truncated products, including a length-six truncated product with 14
+binary gates~\cite{wang}. A place can be used at one multiplicity. We minimize
+\begin{equation}
+  \sum_{d,e}c_{d,e}x_{d,e}
+  \quad\text{subject to}\quad
+  \sum_{d,e}de\,x_{d,e}=129,\quad
+  \sum_e x_{d,e}\le s_d,\quad x_{d,e}\in\mathbb Z_{\ge0}.        \label{eq:lp}
+\end{equation}
+This model prices linear maps at zero and prescribes separate local
+circuits. Both choices matter when interpreting its optimum.
+
+\begin{proposition}\label{prop:lp}
+For the specified curve, forest and circuit catalogue, the optimum
+of~\eqref{eq:lp} is 330. A table attaining it satisfies~\eqref{eq:tensor}.
+\end{proposition}
+\begin{proof}
+The maximum positive rebates $3de-c_{d,e}$ over the catalogue are at
+most $(4,3,3,3,2,3)$ at degrees one through six, respectively, and zero
+at higher degrees. The remaining stocks through degree six are
+$(3,0,2,7,3,4)$. Every feasible fractional allocation therefore costs at
+least
+\[
+ 3\cdot129-(3\cdot4+2\cdot3+7\cdot3+3\cdot2+4\cdot3)=330 .
+\]
+Use three rational places with multiplicities $5,5,6$, and use
+$2,7,3,4,5$ simple places of degrees $3,4,5,6,8$, respectively.
+These account for all 129 coordinates. The rational places cost
+$11+11+14$ and the remaining places cost $12+63+39+60+120$, attaining
+the lower bound. The accompanying table specifies the places and binary
+maps. On its $128\cdot118$ basis pairs it gives the field product, and
+the challenge map has rank 118. This verifies attainment by an actual
+interpolation table.
+\end{proof}
+
+Table~\ref{tab:small} holds the opening cap at 106 and changes the
+interpolation table. The 15-gate saving is visible in both the serialized
+signature and its running time. Another decrease from 330 to 329 gates
+would leave the row length at 42 bytes. Gate and serialized-length
+objectives can therefore have different sets of minimizers.
+
+\begin{table}[htbp]\centering\small
+\caption{Fixed 19-tree SDitH-based profile. Means over 9,216 signatures
+and verifications per table on the i7-9700K. The correction field has seven rows.}
+\label{tab:small}
+\begin{tabular}{lrrrrr}\toprule
+Table & Gates & Correction (B) & Signature (B) & Sign (ms) & Verify (ms)\\\midrule
+Polynomial CRT & 345 & 308 & 4,261 & .753 & .491\\
+Elliptic curve & 344 & 301 & 4,254 & .745 & .488\\
+Genus two      & 330 & 294 & 4,247 & .740 & .487\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Choosing a curve changes the attainable tree depths}
+For positive integral depths the inequality $2^d\ge32(d-4)$ holds, with
+equality exactly at $d=5,6$. Indeed it holds immediately through $d=6$,
+and the successive differences of $2^d$ exceed 32 thereafter. Summing gives
+\begin{equation}
+    \sum_i 2^{d_i} \ \ge\ 32(n-4T).                              \label{eq:leaves}
+\end{equation}
+With $(T,n)=(23,122)$ this yields 960 leaves. Equality requires sixteen
+depth-five trees and seven depth-six trees. At $(23,123)$ the lower bound
+is 992 leaves, reached by fifteen depth-five and eight depth-six trees.
+On the affine line there are $(2^5-2)/5=6$ degree-five places, since all
+30 elements of $\F_{32}\setminus\F_2$ occur in Frobenius orbits of five.
+Polynomial CRT with distinct irreducibles misses both balanced forests.
+
+We use the smooth model of the trigonal curve
+\[
+  y^3+a(x)y+b(x)=0,\qquad
+  a(x)=[2190]_2,\quad b(x)=[231749]_2 ,
+\]
+where $[s]_2$ has the bits of $s$ as its coefficients in increasing degree.
+The affine smoothness test is $\gcd(b,(b')^2+a(a')^2)=1$, obtained by
+eliminating $y$ from the curve equation and its two partial derivatives.
+The displayed coefficients satisfy the test. Since $\deg b=17$ is
+coprime to three and $3\deg a<34$, the single Newton polygon edge at
+infinity gives one place with pole orders 3 and 17 for $x$ and $y$. In this
+$C_{3,17}$ model the monomials $x^iy^j$, $0\le j<3$, are selected by
+their pole orders $3i+17j$. The resulting genus is
+$(3-1)(17-1)/2=16$. The numbers of degree-one through degree-eight
+places are $(4,2,1,10,16,20,16,26)$. In particular, there are
+enough places for both forests in~\eqref{eq:leaves}. Counts can be
+recovered from extension-field point counts $N_d$ by the recursion
+$d\,s_d=N_d-\sum_{j\mid d,\,j<d}j\,s_j$, before assigning tree places.
+
+At 122 bits the selected FAEST table uses repeated evaluations at
+degree-two points as well as rational points, and takes 335 auxiliary
+gates. At 123 bits the selected SDitH table uses 336 gates. Both require
+42 bytes per mask. Their performances illustrate two independent
+objectives. The leaf bound is exact at these fixed $(T,n)$. The gate
+counts are achieved values from the search over curves, local circuits
+and auxiliary places. A table with fewer gates or a different time
+trade-off remains possible.
+
+\section{What the four-mask check certifies}
+Correct multiplication alone does not control the effect of changing a
+challenge after the commitment prefix is fixed. Let $G$ be the matrix
+whose rows are $g_j$, and let $W$ have columns $w_j$ from~\eqref{eq:tensor}.
+For a nonzero challenge difference $z$, consider the columns of the
+gates whose challenge bit changes. Define
+\[
+ I(z)=\{j:(Gz)_j=1\},\qquad
+ r(z)=\rank_{\F_2} W[:,I(z)],\qquad
+ S_4=\sum_{z\ne0}2^{-4r(z)} .
+\]
+The four in this formula counts the independent, binary gate-label outputs
+used for four consistency masks. For a fixed difference, multiplying a
+uniform vector of label differences by the active columns gives a uniform
+element of their span. Hitting a prescribed value has probability at most
+$2^{-r(z)}$. Four independent instances give the fourth power. Summing
+these overlaps supplies a table-dependent term for fixed-prefix extraction.
+To turn it into unforgeability one must also analyze how the prefix is
+fixed, the Fiat--Shamir queries, the signing oracle and the witness
+relation. We report a certificate for the arithmetic term.
+
+\begin{lemma}[Bounding the rank sum]\label{lem:rank}
+Let $U_i(z)$ be the active local output span in auxiliary block $i$.
+Let $L(z)=\sum_i\dim U_i(z)$, and let $K_0$ be the kernel of the linear
+map from the direct sum of local output spaces to the final 128-bit
+output. Write $k=\dim K_0$. Suppose $d_*$ is a lower bound for $L(z)$
+whenever $K_0\cap\bigoplus_i U_i(z)\ne0$. If
+$S_0=\sum_{z\ne0}2^{-4L(z)}$, then
+\[
+   S_0 \le S_4 \le S_0+(2^n-1)2^{-4(d_*-k)} .
+\]
+\end{lemma}
+\begin{proof}
+Restrict the output map to $\bigoplus_i U_i(z)$. Rank--nullity gives
+$r(z)=L(z)-\dim(K_0\cap\bigoplus_i U_i(z))$. Hence $r(z)\le L(z)$.
+When $L(z)<d_*$ the intersection is zero and the two summands agree.
+Otherwise $r(z)\ge d_*-k$. Each excess above the corresponding term of
+$S_0$ is then at most $2^{-4(d_*-k)}$. There are $2^n-1$ differences.
+\end{proof}
+
+To obtain $d_*$, enumerate each nonzero $q\in K_0$. For each block, find
+the smallest active local rank whose span contains the projection of $q$.
+Sum these minima and take the minimum over $q$. Relaxing cross-block
+consistency in this minimization gives a valid lower bound. To compute
+$S_0$, let $\mathcal C$ be the binary linear code of local challenge
+coordinates, and let $\ell_i(t)$ be the local active rank at coordinate $t$.
+In our tables the map to $\mathcal C$ has rank $n$. Set
+$p_i(t)=2^{-4\ell_i(t)}$ and let
+$\widehat p_i(s)=\sum_t(-1)^{s\cdot t}p_i(t)$. Character orthogonality gives
+\[
+    1+S_0=\frac{1}{|\mathcal C^\perp|}
+                 \sum_{s\in\mathcal C^\perp}\prod_i\widehat p_i(s_i).
+\]
+This reduces the sum to a dual space of dimension 21 or 20 for the 122-
+or 123-bit tables. In both cases $k=15$ and $d_*=113$. At $n=122$ the
+additive uncertainty in Lemma~\ref{lem:rank} is less than $2^{-270}$.
+Writing $b=-\log_2 S_4$, the selected FAEST and SDitH curve tables certify
+$b\ge45.77$ and $b\ge39.85$, respectively. For the genus-two table the
+kernel has dimension two, allowing an exact sum and giving $b\simeq32.088$.
+These numbers describe the four-mask overlap. In particular they are
+different quantities from the bit security of a signature.
+
+The reason a sum over differences is useful can also be seen from a Gram
+matrix. Fix a prefix and a set of admissible challenges for one extraction
+case. Suppose the diagonal blocks have norm at most one and the $(x,y)$
+block for distinct challenges has norm at most $2^{-4r(x-y)}$. In a
+fixed row $x$, the differences $x-y$ are distinct, so the sum of block
+norms in that row is at most $1+S_4$. The same holds for columns.
+The operator norm of the Gram matrix is therefore at most $1+S_4$ by
+the row and column sum bound applied to the scalar matrix of block
+norms. This explains why an improvement in $-\log_2 S_4$ need not yield
+a comparable improvement in a reduction: it is $1+S_4$ that enters
+this step. Applying the argument to a signing scheme also requires the
+overlap hypothesis for its actual transcript distribution.
+
+\section{Signature experiments}
+\paragraph{Instantiations.}
+The FAEST-based implementation retains the v3 AES-128 key filter,
+960-bit witness, six proof masks and four consistency masks. Its public
+key occupies 32 bytes. The SDitH-based implementation uses the same
+regular syndrome-decoding relation as the binary level-one SDitH instance.
+Its Ball9 encoding uses nine witness bits for each of 56 blocks,
+504 bits in total, seven masks and a 70-byte public key. This profile
+uses the CRT-style mask layer and 48-byte leaf commitments. Published
+SDitH v3 specifies its own batch line commitment~\cite{sdith}. Each
+experimental suite has its own transcript identifier. All comparisons
+below use SHAKE grinding on both sides.
+
+\paragraph{Fixed trees.}
+We compared polynomial and genus-two tables for 21 common depth vectors,
+covering 32 depth-vector and opening-cap pairs. The polynomial comparison
+uses specialized arithmetic. Taking the geometric mean within each depth
+vector first and weighting the vectors equally, the mean time ratio for
+one sign and verify is 0.9924 in SDitH and 0.9926 in FAEST. The estimated
+reductions have paired 95\% intervals of $[0.42,1.12]\%$ and
+$[0.41,1.08]\%$, respectively. At 23 trees, 122 bits and cap 103, one
+common layout has 1,274 leaves. Changing the table saves 15 gates
+($364\to349$), or two bytes per correction row. This yields exactly
+14 bytes in SDitH and 20 bytes in FAEST. Some layouts yielded equal
+serialized sizes, and a separate high-rank SDitH control grew by seven
+bytes. Table choice alone gives a small and profile-dependent effect.
+
+\paragraph{Independent tuning.}
+Within each scheme each family chose its tree count, depths, grinding
+length, table and opening cap $C$, the maximum number of opening seeds.
+We selected for mean time to sign and verify once. Screening covered 62
+polynomial and 56 curve executables in FAEST and 76 polynomial and 58
+curve executables in SDitH. Counts include alternate implementations.
+Each executable received 192 screening inputs. Shortlisted profiles used
+1,280 additional inputs in FAEST and 1,152 in SDitH. Before confirmation
+we fixed one profile per family and scheme. Two confirmation sets gave
+7,168 observations per finalist. We then measured all four on the same
+single core with 4,096 fresh inputs per finalist.
+
+\begin{table}[htbp]\centering\small
+\caption{Selected profiles on the same core. Times are means in milliseconds.
+The last column includes one signature and one successful verification.}
+\label{tab:results}
+\begin{tabular}{llrrrrrrr}\toprule
+Scheme & Table & $T/h/C$ & Leaves & Gates & Sig.\ (B) & Sign & Verify & Sum\\\midrule
+FAEST & Polynomial & 25/2/115 & 1,284 & 371 & 6,706 & .4779 & .3420 & .8200\\
+      & Genus 16   & 23/6/114 &   960 & 335 & 6,304 & .4103 & .2653 & .6756\\
+SDitH & Polynomial & 23/4/122 & 1,280 & 363 & 4,975 & .5178 & .4342 & .9520\\
+      & Genus 16   & 23/5/114 &   992 & 336 & 4,819 & .4829 & .4012 & .8841\\
+\bottomrule\end{tabular}
+\end{table}
+
+The host was an Intel Core i7-9700K under Linux/WSL2 with variable clock.
+Within each scheme the builds share GCC 14, native x86-64 optimizations
+and link-time optimization. The polynomial family included specialized
+and general matrix kernels. Each block used matched key, message and
+signing-randomness inputs across profiles. Suite-specific hashes give
+different realized grinding counters. Execution order was randomized and
+reversed in adjacent blocks. The final comparison used 64 blocks of 64
+inputs per finalist. We excluded key generation, warm-up and I/O from
+both times. A percentile bootstrap with 32,768 draws resampled pairs of
+adjacent reversed-order blocks. The pointwise 95\% intervals for the
+curve/polynomial total-time ratio were $[0.8149,0.8305]$ for FAEST and
+$[0.9210,0.9375]$ for SDitH.
+
+\paragraph{Interpreting the gain.}
+At the independently selected profiles, the FAEST signature is 402 bytes
+shorter and its total time is 17.61\% lower. For SDitH the differences
+are 156 bytes and 7.13\%. The change in gate corrections alone accounts
+for $10(47-42)=50$ of the 402 bytes in FAEST and $7(46-42)=28$ of the
+156 bytes in SDitH. Each opening slot holds a 16-byte seed. FAEST saves
+16 bytes by lowering its cap from 115 to 114, leaving 336 bytes from the
+remaining profile changes. For SDitH the cap change from 122 to 114
+accounts for the entire remaining $8\cdot16=128$ bytes. In the
+earlier confirmation, the polynomial cap-112 profile at 4,815 bytes
+averaged 1.0715 ms, close to the selected cap-122 profile at 1.0716 ms.
+The former is four bytes shorter than the selected curve. Consequently,
+the 156-byte difference is particularly sensitive to speed-based selection.
+The tables also differ in the rank term. The polynomial finalists give
+$b\simeq7.770$ and $12.254$, respectively.
+
+For comparison, official FAEST-128s/f signatures occupy 4,066/5,170 bytes
+and the official SHAKE-based SDitH level-one short/fast signatures occupy
+3,721/4,914 bytes~\cite{faest,sdith}. The smaller official FAEST profiles
+make clear the price of choosing for speed. Table~\ref{tab:results}
+compares the two interpolation families under the stated selection rule.
+Holding the signature size fixed would answer a different question.
+
+\section{Conclusion}
+Polynomial CRT ties each tree depth to a supply of irreducible
+polynomials. Replacing those polynomials with places on a curve permits
+more balanced forests, while an explicit bilinear identity and rank
+certificate keep the resulting arithmetic open to verification. For a
+fixed forest the communication gain is measured in bytes per mask and
+the timing gain averaged under one percent. The larger measured
+time savings appear when the choice of curve changes which forests the
+protocol can use. The minimum gate count among unrestricted tables,
+the speed ranking on other architectures, and a complete unforgeability
+reduction for the modified profiles remain open.
+
+\paragraph{Availability and assistance.}
+The accompanying repository contains the three featured curve tables,
+rank-certificate records, the local-cost catalogue, final per-input
+timings, fixed-forest comparisons, and a verifier for the basis products,
+cost certificate and final timing intervals. The construction,
+computational experiments and preparation of the manuscript used
+AI-assisted programming and writing.
+
+\begin{thebibliography}{9}\small
+\bibitem{faest} C. Baum et al. \emph{FAEST v3: Algorithm Specifications}.
+Version 3.0, 2026. \url{https://faest.info/faest-spec-v3.0.pdf}
+\bibitem{sdith} C. Aguilar Melchor et al. \emph{The Syndrome Decoding in the
+Head (SD-in-the-Head) Signature Scheme}. Version 3.0, 2026.
+\url{https://www.sdith.org/docs/sdith-v3.0.pdf}
+\bibitem{rand} H. Randriambololona. \emph{Bilinear complexity of algebras and
+the Chudnovsky--Chudnovsky interpolation method}.
+\url{https://arxiv.org/abs/1107.0336}
+\bibitem{rambaud} M. Rambaud. \emph{Finding optimal Chudnovsky--Chudnovsky
+multiplication algorithms}.
+\href{https://perso.telecom-paristech.fr/rambaud/articles/waifi.pdf}{Author's paper}.
+\bibitem{wang} C. Wang. \emph{Automated Lower Bounds for Bilinear Complexity
+over Finite Fields}. \url{https://arxiv.org/abs/2603.07280}
+\end{thebibliography}
+\appendix
+\section{Reading a multiplication table}
+One can check a table without implementing a signature scheme or curve
+arithmetic. The following procedure also specifies the bit convention in
+the artifact. The low bit represents the coefficient of $X^0$. The large
+field is represented modulo $X^{128}+X^7+X^2+X+1$. Consecutive groups
+of $d_i$ challenge bits are polynomial coefficients in the field of tree
+$i$ in the order listed in the table.
+
+Take a mask basis input $X^p$ and set raw challenge bit $q$ to one.
+Let $q$ be the $j$th bit within tree $i$, starting at zero. Column $p$
+of that tree's reduction matrix represents $M_i(X^p)$. Multiply it by
+$X^j$ modulo the recorded tree modulus. Apply the corresponding $d_i$
+columns of \texttt{W\_tree} to this result to obtain the tree contribution
+in $K$. Every other tree has zero challenge coordinate.
+
+For the auxiliary contribution, take column $p$ of \texttt{F} and
+column $q$ of \texttt{G}. Their bitwise AND is the vector of auxiliary
+gate products. XOR the columns of \texttt{W\_gate} selected by this
+vector and add the tree contribution. The answer must equal $X^p$
+times column $q$ of \texttt{W\_crt}, reduced in the large field.
+Testing all pairs gives 15,104 identities for genus two and 15,616
+and 15,744 identities for the two genus-sixteen tables. The latter use
+different challenge lengths, which is why their totals differ.
+
+These identities describe the arithmetic on public test inputs. During
+signing the trees and gate corrections realize the same identity on
+correlated shares. The curve, place search, linear-system inversions
+and rank certification are performed when a profile is prepared.
+The resulting public table is reused, while each new signature still
+incurs the online costs of expanding trees, processing masked gate values
+and generating its transcript.
+\end{document}
